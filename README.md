@@ -84,6 +84,18 @@ docker compose up --build
 
 Docker Compose applies migrations automatically before starting the app.
 
+## Editorial browser tests
+
+Run the same Chromium checks as CI from the repository root in a virtual environment.
+
+```bash
+python -m pip install -r requirements-e2e.txt
+python -m playwright install --only-shell chromium
+python -m pytest -q e2e/editorial.py --tracing=retain-on-failure --screenshot=only-on-failure
+```
+
+On a fresh Linux runner, add `--with-deps` to the browser install command. The tests migrate a temporary SQLite database, bootstrap an admin, seed demo users and start Uvicorn on a free loopback port. No local server or production settings are needed. They check draft visibility, publishing, logout and contributor permissions. On failure, inspect `test-results/` locally or download the `editorial-browser-failures` artifact from CI.
+
 ## Database migrations
 
 Schema changes are tracked with Alembic. Migrations live in `migrations/versions`, and `make migrate` applies them to `BLOG_DATABASE_URL`. `make run` runs migrations first, while Docker does the same in its startup command.
